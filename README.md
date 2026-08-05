@@ -98,7 +98,7 @@ Windows용 TTF 저장
 |---|---|
 | `app.py` | Tkinter 기반 Windows 화면과 작업 스레드 관리 |
 | `core.py` | PDF 추출, AI 생성, 외곽선 변환, TTF 제작 핵심 코드 |
-| `korean-handwriting.pth` | 내장 한국어 손글씨 생성 모델 체크포인트 |
+| [`korean-handwriting.pth`](https://github.com/clovaai/dmfont/releases) | 내장 한국어 손글씨 생성 모델 체크포인트 |
 | `dmfont/` | DM-Font 모델 구조와 MIT 라이선스 원본 코드 |
 | `requirements.txt` | Python 패키지 버전 목록 |
 | `run_windows.bat` | Python 방식으로 프로그램 바로 실행 |
