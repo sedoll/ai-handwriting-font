@@ -1,0 +1,1 @@
+e5b28ca6793429b5e8bc77ed07ef166c7dfce91e089f068cc86318897700cae0  korean-handwriting.pth

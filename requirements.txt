@@ -1,0 +1,7 @@
+torch==2.8.0
+torchvision==0.23.0
+Pillow==11.3.0
+fonttools==4.59.0
+PyMuPDF==1.26.3
+numpy==2.2.6
+pyinstaller==6.15.0
