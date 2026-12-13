@@ -12,7 +12,7 @@
 
 Python을 설치할 필요 없이 [GitHub Releases](https://github.com/sedoll/ai-handwriting-font/releases)에서 바로 실행할 수 있습니다.
 
-1. [Releases 페이지](https://github.com/sedoll/ai-handwriting-font/releases/latest)에서 `AI손글씨제작-v*-win64.zip` 파일을 내려받아 압축을 풉니다.
+1. [Releases 페이지](https://github.com/sedoll/ai-handwriting-font/releases/latest)에서 `ai-handwriting-font-v*-win64.zip` 파일을 내려받아 압축을 풉니다.
 2. 압축을 푼 폴더 안의 `작성양식` 폴더에서 `AI손글씨제작_통합작성양식.pdf`(선택: `AI손글씨제작_영문숫자_작성양식.pdf`)를 출력해 손글씨로 작성한 뒤 PDF로 스캔합니다.
 3. `AI손글씨제작.exe`를 더블클릭해 실행합니다.
    - Windows SmartScreen 경고가 뜨면 `추가 정보` → `실행`을 클릭합니다(오픈소스 GitHub Actions에서 자동 빌드된 미서명 실행 파일입니다).

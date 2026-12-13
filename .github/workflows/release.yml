@@ -106,7 +106,7 @@ jobs:
           Copy-Item "THIRD_PARTY_LICENSES.md" $pkgDir
           Copy-Item "README.md" $pkgDir
 
-          $zipName = "AI손글씨제작-$tag-win64.zip"
+          $zipName = "ai-handwriting-font-$tag-win64.zip"
           "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
 
           New-Item -ItemType Directory -Force -Path "release_assets" | Out-Null
@@ -117,8 +117,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
 
-          Copy-Item "AI손글씨제작_통합작성양식.pdf" "release_assets\"
-          Copy-Item "AI손글씨제작_영문숫자_작성양식.pdf" "release_assets\"
+          Copy-Item "AI손글씨제작_통합작성양식.pdf" "release_assets\form-combined-hangul-symbols.pdf"
+          Copy-Item "AI손글씨제작_영문숫자_작성양식.pdf" "release_assets\form-latin-digits.pdf"
 
           $sums = @()
           foreach ($f in Get-ChildItem "release_assets" -File | Sort-Object Name) {
@@ -135,14 +135,16 @@ jobs:
         run: |
           $tag = $env:RELEASE_TAG
           $zipName = $env:ZIP_NAME
-          $notes = @"
-          ## AI 손글씨 제작 $tag (Windows 64비트)
+          $repo = "${{ github.repository }}"
+          $notes = @'
+          ## AI 손글씨 제작 __TAG__ (Windows 64비트)
 
           Python 설치 없이 바로 실행할 수 있는 Windows 포터블 실행 파일과 작성 양식 PDF입니다.
 
           ### 사용 방법
-          1. 아래 **`$zipName`** 파일을 내려받아 압축을 풉니다.
-          2. `작성양식` 폴더의 `AI손글씨제작_통합작성양식.pdf` (선택: `AI손글씨제작_영문숫자_작성양식.pdf`)를 A4 실제 크기(100%)로 출력해 손글씨로 작성한 뒤 PDF로 스캔합니다.
+          1. 아래 **`__ZIP__`** 파일을 내려받아 압축을 풉니다.
+          2. 압축을 푼 폴더 안의 `작성양식` 폴더에서 `AI손글씨제작_통합작성양식.pdf` (선택: `AI손글씨제작_영문숫자_작성양식.pdf`)를 A4 실제 크기(100%)로 출력해 손글씨로 작성한 뒤 PDF로 스캔합니다.
+             - 양식 PDF만 먼저 받으려면 아래 `form-combined-hangul-symbols.pdf`(한글+기호 통합 양식), `form-latin-digits.pdf`(영문·숫자 양식)를 내려받으세요.
           3. **`AI손글씨제작.exe`**를 더블클릭해 실행합니다.
              - Windows SmartScreen 경고가 나타나면 `추가 정보` → `실행`을 눌러 주세요(GitHub Actions에서 소스코드로 자동 빌드된 미서명 실행 파일입니다).
           4. 스캔한 PDF와 저장할 TTF 위치를 고르고 `AI 폰트 만들기`를 누릅니다.
@@ -154,8 +156,9 @@ jobs:
           ### 라이선스 및 상업적 이용 안내
           - 본 프로그램 코드 및 배포판: **MIT License** (`LICENSE`, `THIRD_PARTY_LICENSES.md` 참고)
           - PDF 렌더링을 `PyMuPDF`(AGPL-3.0)에서 **`pypdfium2`(Apache-2.0 / BSD-3-Clause)**로 교체하고, `dmfont` 내 미사용 학습 코드(`NVlabs/FUNIT`, CC BY-NC-SA 4.0)를 제거했습니다.
-          - 본인이 직접 작성한 손글씨로 생성한 TTF 폰트의 개인·상업적 이용에 본 프로젝트 측 제한은 없습니다. 다만 최초 실행 시 내려받는 사전학습 모델(`korean-handwriting.pth`) 관련 유의사항은 [README.md](https://github.com/${{ github.repository }}#라이선스-및-상업적-이용-안내)를 확인해 주세요.
-          "@
+          - 본인이 직접 작성한 손글씨로 생성한 TTF 폰트의 개인·상업적 이용에 본 프로젝트 측 제한은 없습니다. 다만 최초 실행 시 내려받는 사전학습 모델(`korean-handwriting.pth`) 관련 유의사항은 [README.md](https://github.com/__REPO__#라이선스-및-상업적-이용-안내)를 확인해 주세요.
+          '@
+          $notes = $notes.Replace('__TAG__', $tag).Replace('__ZIP__', $zipName).Replace('__REPO__', $repo)
 
           $notesFile = "release_assets\RELEASE_NOTES.md"
           $notes | Set-Content -Encoding UTF8 $notesFile
@@ -165,15 +168,15 @@ jobs:
             gh release edit $tag --notes-file $notesFile
             gh release upload $tag `
               "release_assets\$zipName" `
-              "release_assets\AI손글씨제작_통합작성양식.pdf" `
-              "release_assets\AI손글씨제작_영문숫자_작성양식.pdf" `
+              "release_assets\form-combined-hangul-symbols.pdf" `
+              "release_assets\form-latin-digits.pdf" `
               "release_assets\SHA256SUMS.txt" `
               --clobber
           } else {
             gh release create $tag `
               "release_assets\$zipName" `
-              "release_assets\AI손글씨제작_통합작성양식.pdf" `
-              "release_assets\AI손글씨제작_영문숫자_작성양식.pdf" `
+              "release_assets\form-combined-hangul-symbols.pdf" `
+              "release_assets\form-latin-digits.pdf" `
               "release_assets\SHA256SUMS.txt" `
               --title "AI 손글씨 제작 $tag" `
               --notes-file $notesFile
