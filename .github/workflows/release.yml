@@ -9,7 +9,7 @@ on:
       tag:
         description: "Release tag (e.g. v1.0.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -43,14 +43,15 @@ jobs:
           import torch
           import core
 
-          for pdf_name, start_p, count, cols, rows in [
-              ('AI손글씨제작_통합작성양식.pdf', 1, 17, 4, 5),
-              ('AI손글씨제작_한글300자_작성양식.pdf', 1, 15, 4, 5),
-              ('AI손글씨제작_기호40자_작성양식.pdf', 0, 2, 4, 5),
-              ('AI손글씨제작_영문숫자_작성양식.pdf', 0, 2, 6, 6),
+          for pdf_name, start_p, count in [
+              ('AI손글씨제작_통합작성양식.pdf', 1, 19),
+              ('AI손글씨제작_한글300자_작성양식.pdf', 1, 15),
+              ('AI손글씨제작_기호40자_작성양식.pdf', 0, 2),
+              ('AI손글씨제작_영문숫자_작성양식.pdf', 0, 2),
           ]:
               doc = pdfium.PdfDocument(pdf_name)
               try:
+                  assert len(doc) == start_p + count, f'Unexpected page count for {pdf_name}: {len(doc)}'
                   for p in range(start_p, start_p + count):
                       img, W, H = core._render_page_gray(doc, p, 2.5)
                       assert core._find_marks(img, 2.5, W) is not None, f'Marks missing: {pdf_name} p{p}'
@@ -99,9 +100,6 @@ jobs:
           New-Item -ItemType Directory -Force -Path $formsDir | Out-Null
 
           Copy-Item "AI손글씨제작_통합작성양식.pdf" $formsDir
-          Copy-Item "AI손글씨제작_영문숫자_작성양식.pdf" $formsDir
-          Copy-Item "AI손글씨제작_한글300자_작성양식.pdf" $formsDir
-          Copy-Item "AI손글씨제작_기호40자_작성양식.pdf" $formsDir
           Copy-Item "LICENSE" $pkgDir
           Copy-Item "THIRD_PARTY_LICENSES.md" $pkgDir
           Copy-Item "README.md" $pkgDir
@@ -117,8 +115,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
 
-          Copy-Item "AI손글씨제작_통합작성양식.pdf" "release_assets\form-combined-hangul-symbols.pdf"
-          Copy-Item "AI손글씨제작_영문숫자_작성양식.pdf" "release_assets\form-latin-digits.pdf"
+          Copy-Item "AI손글씨제작_통합작성양식.pdf" "release_assets\form-all-in-one-20p.pdf"
 
           $sums = @()
           foreach ($f in Get-ChildItem "release_assets" -File | Sort-Object Name) {
@@ -143,12 +140,13 @@ jobs:
 
           ### 사용 방법
           1. 아래 **`__ZIP__`** 파일을 내려받아 압축을 풉니다.
-          2. 압축을 푼 폴더 안의 `작성양식` 폴더에서 `AI손글씨제작_통합작성양식.pdf` (선택: `AI손글씨제작_영문숫자_작성양식.pdf`)를 A4 실제 크기(100%)로 출력해 손글씨로 작성한 뒤 PDF로 스캔합니다.
-             - 양식 PDF만 먼저 받으려면 아래 `form-combined-hangul-symbols.pdf`(한글+기호 통합 양식), `form-latin-digits.pdf`(영문·숫자 양식)를 내려받으세요.
+          2. 압축을 푼 폴더 안의 `작성양식` 폴더에서 `AI손글씨제작_통합작성양식.pdf`(총 20쪽: 한글 300자 + 기호 40자 + 영문 대소문자·숫자 63자)를 A4 실제 크기(100%)로 출력해 손글씨로 작성한 뒤 **하나의 PDF로 스캔**합니다.
+             - 양식 PDF만 먼저 받으려면 아래 `form-all-in-one-20p.pdf`를 내려받으세요.
           3. **`AI손글씨제작.exe`**를 더블클릭해 실행합니다.
              - Windows SmartScreen 경고가 나타나면 `추가 정보` → `실행`을 눌러 주세요(GitHub Actions에서 소스코드로 자동 빌드된 미서명 실행 파일입니다).
-          4. 스캔한 PDF와 저장할 TTF 위치를 고르고 `AI 폰트 만들기`를 누릅니다.
+          4. 스캔한 통합 PDF 1개와 저장할 TTF 위치를 고르고 `AI 폰트 만들기`를 누릅니다.
              - 최초 실행 시 AI 모델(`korean-handwriting.pth`, 약 192MB)을 자동으로 내려받아 무결성(SHA-256)을 확인하며, 이후에는 오프라인으로 동작합니다.
+             - 기존 18쪽(한글+기호)·16쪽(한글 전용) 양식 PDF도 계속 호환됩니다.
           5. 완료 후 생성된 `.ttf` 파일을 우클릭해 `설치` 또는 `모든 사용자용으로 설치`를 선택합니다.
 
           > **NVIDIA GPU 가속 안내**: 이 실행 파일은 모든 Windows PC에서 동작하는 CPU 버전입니다. NVIDIA GPU로 더 빠르게 생성하려면 저장소 소스를 받아 `run_windows.bat`으로 실행하세요.
@@ -168,15 +166,13 @@ jobs:
             gh release edit $tag --notes-file $notesFile
             gh release upload $tag `
               "release_assets\$zipName" `
-              "release_assets\form-combined-hangul-symbols.pdf" `
-              "release_assets\form-latin-digits.pdf" `
+              "release_assets\form-all-in-one-20p.pdf" `
               "release_assets\SHA256SUMS.txt" `
               --clobber
           } else {
             gh release create $tag `
               "release_assets\$zipName" `
-              "release_assets\form-combined-hangul-symbols.pdf" `
-              "release_assets\form-latin-digits.pdf" `
+              "release_assets\form-all-in-one-20p.pdf" `
               "release_assets\SHA256SUMS.txt" `
               --title "AI 손글씨 제작 $tag" `
               --notes-file $notesFile

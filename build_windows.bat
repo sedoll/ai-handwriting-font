@@ -40,9 +40,6 @@ pyinstaller --noconfirm --clean --onedir --windowed --name "AI손글씨제작" ^
 
 if not exist "dist\AI손글씨제작\작성양식" mkdir "dist\AI손글씨제작\작성양식"
 copy /y "AI손글씨제작_통합작성양식.pdf" "dist\AI손글씨제작\작성양식\" >nul
-copy /y "AI손글씨제작_영문숫자_작성양식.pdf" "dist\AI손글씨제작\작성양식\" >nul
-copy /y "AI손글씨제작_한글300자_작성양식.pdf" "dist\AI손글씨제작\작성양식\" >nul
-copy /y "AI손글씨제작_기호40자_작성양식.pdf" "dist\AI손글씨제작\작성양식\" >nul
 copy /y "LICENSE" "dist\AI손글씨제작\" >nul
 copy /y "THIRD_PARTY_LICENSES.md" "dist\AI손글씨제작\" >nul
 

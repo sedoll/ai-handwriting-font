@@ -15,7 +15,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from download_model import MODEL_NAME, ensure_model, find_existing_model, resource_root
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 
 
 def resource_path(name: str) -> Path:
@@ -294,7 +294,7 @@ def extract_pdf(pdf_path: str, preview_dir: Path | None = None, progress=_noop_p
     doc = pdfium.PdfDocument(pdf_path)
     try:
         if len(doc) not in (15, 16, 17, 18, 19, 20):
-            raise ValueError("작성 양식 PDF의 쪽수가 맞지 않습니다. 표지 포함 18쪽(영문·숫자 포함 시 20쪽, 한글 전용 16쪽)이어야 합니다.")
+            raise ValueError("작성 양식 PDF의 쪽수가 맞지 않습니다. 통합 작성 양식 20쪽(표지 제외 19쪽, 기존 18쪽/16쪽 양식도 호환)이어야 합니다.")
         offset = 1 if len(doc) % 2 == 0 else 0
         return _extract_hangul_pages(doc, offset, preview_dir, progress)
     finally:
@@ -337,9 +337,11 @@ def _extract_latin_pages(doc: pdfium.PdfDocument, start_page: int, preview_dir: 
         bottoms = [bottom for c, _, _, _, bottom in cells if c in BASELINE_CHARS]
         baseline = int(np.median(bottoms)) if len(bottoms) >= 5 else round(LATIN_BASELINE_MM * MM * CELL_ZOOM)
         pages.append((cells, baseline))
+    if not pages[0][0] and not pages[1][0]:
+        return []
     caps = [pages[0][1] - top for _, _, _, top, _ in pages[0][0]]
     if not caps:
-        raise ValueError("영문 양식에서 대문자·숫자를 찾지 못했습니다. 첫 번째 쪽을 작성했는지 확인해 주세요.")
+        raise ValueError("영문·숫자 1쪽(대문자·숫자)에 작성된 글씨를 찾지 못했습니다. 대문자·숫자 페이지를 작성했는지 확인해 주세요.")
     unit = LATIN_CAP_HEIGHT / max(1, float(np.median(caps)))
     result = [(c, crop, ink, baseline, unit) for cells, baseline in pages for c, crop, ink, _, _ in cells]
     if preview_dir:
@@ -362,7 +364,7 @@ def extract_combined_pdf(pdf_path: str, preview_dir: Path | None = None, progres
     try:
         n_pages = len(doc)
         if n_pages not in (15, 16, 17, 18, 19, 20):
-            raise ValueError("통합 작성 양식은 표지 포함 18쪽(영문·숫자 포함 시 20쪽, 한글 전용 16쪽)이어야 합니다.")
+            raise ValueError("통합 작성 양식은 표지 포함 20쪽(표지 제외 19쪽, 기존 18쪽/16쪽 양식도 호환)이어야 합니다.")
         offset = 1 if n_pages % 2 == 0 else 0
         hangul, units_per_pt = _extract_hangul_pages(doc, offset, preview_dir, progress)
         symbols = _extract_symbol_pages(doc, offset + 15, units_per_pt, preview_dir, progress) if n_pages >= 17 else []

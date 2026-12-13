@@ -39,15 +39,14 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title(f"AI 손글씨 제작 v{APP_VERSION}")
-        self.geometry("780x630")
-        self.minsize(740, 600)
+        self.geometry("780x590")
+        self.minsize(740, 560)
         self.resizable(True, False)
 
         self.pdf = tk.StringVar()
-        self.latin = tk.StringVar()
         self.out = tk.StringVar()
         self.family = tk.StringVar(value="나의손글씨 AI")
-        self.status = tk.StringVar(value="한글 300자와 기호 40자가 들어 있는 통합 PDF를 선택해 주세요.")
+        self.status = tk.StringVar(value="한글 300자·기호 40자·영문·숫자가 들어 있는 통합 PDF(20쪽)를 선택해 주세요.")
 
         self.events: queue.Queue = queue.Queue()
         self.cancel = threading.Event()
@@ -68,7 +67,7 @@ class App(tk.Tk):
         ).pack(anchor="w", padx=28, pady=(16, 0))
         tk.Label(
             top,
-            text=f"v{APP_VERSION} · DM-Font 기반 로컬 실행 · 완성형 한글 11,172자 + 기호 + 영문·숫자",
+            text=f"v{APP_VERSION} · 통합 PDF 1개로 완성형 한글 11,172자 + 기호 40자 + 영문·숫자 제작",
             bg="#171612",
             fg="#bbb5aa",
             font=("Malgun Gothic", 10),
@@ -78,18 +77,17 @@ class App(tk.Tk):
         body.pack(fill="both", expand=True)
 
         self.row(body, "통합 작성 PDF", self.pdf, self.pick_pdf, 0, "PDF 선택")
-        self.row(body, "영문·숫자 PDF (선택)", self.latin, self.pick_latin, 1, "PDF 선택", clear_cmd=self.clear_latin)
-        self.row(body, "저장할 TTF", self.out, self.pick_out, 2, "저장 위치")
+        self.row(body, "저장할 TTF", self.out, self.pick_out, 1, "저장 위치")
 
         tk.Label(body, text="폰트 이름", bg="#f4f0e7", font=("Malgun Gothic", 10, "bold")).grid(
-            row=3, column=0, sticky="w", pady=12
+            row=2, column=0, sticky="w", pady=12
         )
-        ttk.Entry(body, textvariable=self.family, width=56).grid(row=3, column=1, columnspan=2, sticky="ew", padx=(12, 0))
+        ttk.Entry(body, textvariable=self.family, width=56).grid(row=2, column=1, sticky="ew", padx=(12, 8))
 
         note = (
-            "최초 1회 AI 모델(약 192MB)을 자동 다운로드하며, 이후에는 인터넷 없이 오프라인으로 동작합니다.\n"
-            "NVIDIA GPU가 있으면 자동으로 사용하며, CPU만 사용할 경우 약 10~30분 소요됩니다.\n"
-            "추출 결과 검수 이미지는 TTF와 같은 폴더의 '_검수' 폴더에 저장됩니다."
+            "통합 작성 양식 PDF(표지 포함 20쪽) 1개만으로 한글 11,172자·기호 40자·영문 대소문자·숫자를 한 번에 만듭니다.\n"
+            "최초 1회 AI 모델(약 192MB)을 자동 다운로드하며, 이후에는 오프라인으로 동작합니다. (CPU 약 10~30분 / NVIDIA GPU 자동 가속)\n"
+            "추출 결과 검수 이미지는 TTF와 같은 폴더의 '_검수' 폴더에 저장됩니다. (기존 16/18쪽 양식도 호환)"
         )
         tk.Label(
             body,
@@ -101,17 +99,17 @@ class App(tk.Tk):
             padx=14,
             pady=10,
             font=("Malgun Gothic", 9),
-        ).grid(row=4, column=0, columnspan=4, sticky="ew", pady=(16, 12))
+        ).grid(row=3, column=0, columnspan=3, sticky="ew", pady=(18, 12))
 
         self.bar = ttk.Progressbar(body, maximum=100, length=650)
-        self.bar.grid(row=5, column=0, columnspan=4, sticky="ew", pady=8)
+        self.bar.grid(row=4, column=0, columnspan=3, sticky="ew", pady=8)
 
         tk.Label(body, textvariable=self.status, bg="#f4f0e7", fg="#514c45", font=("Malgun Gothic", 10)).grid(
-            row=6, column=0, columnspan=4, sticky="w"
+            row=5, column=0, columnspan=3, sticky="w"
         )
 
         footer = tk.Frame(body, bg="#f4f0e7")
-        footer.grid(row=7, column=0, columnspan=4, sticky="ew", pady=(20, 0))
+        footer.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(22, 0))
 
         ttk.Button(footer, text="라이선스 · 안내", command=self.show_license).pack(side="left")
         self.btn = ttk.Button(footer, text="AI 폰트 만들기", command=self.start)
@@ -121,15 +119,12 @@ class App(tk.Tk):
 
         body.columnconfigure(1, weight=1)
 
-    def row(self, p, label, var, cmd, r, button, clear_cmd=None):
+    def row(self, p, label, var, cmd, r, button):
         tk.Label(p, text=label, bg="#f4f0e7", font=("Malgun Gothic", 10, "bold")).grid(
             row=r, column=0, sticky="w", pady=10
         )
-        colspan = 1 if clear_cmd else 2
-        ttk.Entry(p, textvariable=var, width=52).grid(row=r, column=1, columnspan=colspan, sticky="ew", padx=(12, 8))
-        if clear_cmd:
-            ttk.Button(p, text="지우기", width=7, command=clear_cmd).grid(row=r, column=2, padx=(0, 6))
-        ttk.Button(p, text=button, width=10, command=cmd).grid(row=r, column=3)
+        ttk.Entry(p, textvariable=var, width=56).grid(row=r, column=1, sticky="ew", padx=(12, 8))
+        ttk.Button(p, text=button, width=10, command=cmd).grid(row=r, column=2)
 
     def pick_pdf(self):
         p = filedialog.askopenfilename(filetypes=[("PDF 문서", "*.pdf")])
@@ -138,14 +133,6 @@ class App(tk.Tk):
             if not self.out.get().strip():
                 fname = _safe_filename(self.family.get().replace(" ", "_"))
                 self.out.set(str(Path(p).with_name(f"{fname}.ttf")))
-
-    def pick_latin(self):
-        p = filedialog.askopenfilename(filetypes=[("PDF 문서", "*.pdf")])
-        if p:
-            self.latin.set(p)
-
-    def clear_latin(self):
-        self.latin.set("")
 
     def pick_out(self):
         p = filedialog.asksaveasfilename(defaultextension=".ttf", filetypes=[("TrueType Font", "*.ttf")])
@@ -202,14 +189,10 @@ class App(tk.Tk):
 
     def start(self):
         pdf_path = self.pdf.get().strip()
-        latin_path = self.latin.get().strip()
         out_path = self.out.get().strip()
 
         if not pdf_path or not Path(pdf_path).is_file():
             messagebox.showwarning("확인", "작성 완료 PDF를 선택해 주세요.")
-            return
-        if latin_path and not Path(latin_path).is_file():
-            messagebox.showwarning("확인", "영문·숫자 PDF를 찾을 수 없습니다.")
             return
         if not out_path:
             messagebox.showwarning("확인", "TTF 저장 위치를 선택해 주세요.")
@@ -222,7 +205,7 @@ class App(tk.Tk):
         self.stop_btn.configure(state="normal")
 
         family = self.family.get().strip() or "나의손글씨 AI"
-        job = (pdf_path, out_path, family, latin_path or None)
+        job = (pdf_path, out_path, family)
         threading.Thread(target=self.worker, args=job, daemon=True).start()
 
     def request_cancel(self):
@@ -238,10 +221,10 @@ class App(tk.Tk):
             self.closing = True
             self.request_cancel()
 
-    def worker(self, pdf, out, family, latin):
+    def worker(self, pdf, out, family):
         try:
             with tempfile.TemporaryDirectory(prefix="ai-handfont-") as td:
-                run_all(pdf, out, family, Path(td), self.progress, latin)
+                run_all(pdf, out, family, Path(td), self.progress)
             self.events.put(("done", out))
         except Cancelled:
             self.events.put(("cancelled",))
