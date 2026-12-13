@@ -191,7 +191,7 @@ class RelativePositionalEmbedding2d(nn.Module):
     def rel_grid(self):
         # rel_y in [-(H-1), (H-1)]
         # rel_x in [-(W-1), (W-1)]
-        y, x = torch.meshgrid(torch.arange(self.H), torch.arange(self.W))
+        y, x = torch.meshgrid(torch.arange(self.H), torch.arange(self.W), indexing='ij')
 
         # rel_y[i, j] = j_y - i_y
         # rel_x[i, j] = j_x - i_x

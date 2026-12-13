@@ -8,23 +8,18 @@ import torch
 import torch.nn as nn
 from models.modules import split_dim, ConvBlock
 import datasets.kor_decompose as kor
-import datasets.thai_decompose as thai
 
 
 def comp_id_to_addr(ids, language):
     """ Component id to memory address converter
 
     Args:
-        ids [B, 3 or 4], torch.tensor: [B, 3] -> kor, [B, 4] -> thai.
+        ids [B, 3], torch.tensor: [B, 3] -> kor.
     """
     ids = ids.clone()
     if language == 'kor':
         ids[:, 1] += kor.N_CHO
         ids[:, 2] += kor.N_CHO + kor.N_JUNG
-    elif language == 'thai':
-        ids[:, 1] += thai.N_CONSONANTS
-        ids[:, 2] += thai.N_CONSONANTS + thai.N_UPPERS
-        ids[:, 3] += thai.N_CONSONANTS + thai.N_UPPERS + thai.N_HIGHESTS
     else:
         raise ValueError(language)
 

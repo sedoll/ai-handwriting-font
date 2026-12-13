@@ -1,6 +1,7 @@
 .venv/
 build/
 dist/
+release_assets/
 __pycache__/
 *.spec
 korean-handwriting.pth
