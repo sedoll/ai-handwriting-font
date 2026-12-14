@@ -15,7 +15,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from download_model import MODEL_NAME, ensure_model, find_existing_model, resource_root
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 
 
 def resource_path(name: str) -> Path:
@@ -649,7 +649,9 @@ def build_ttf(bitmap_dir: Path, out_path: str, family: str, symbols=None, progre
         advances[name] = 1024
         if i % 250 == 0:
             progress(80 + int(i / 11172 * 19), f"폰트 외곽선 {i:,}/11,172")
-    safe = re.sub(r"[^A-Za-z0-9]", "", family) or "MyHandwritingAI"
+    safe = re.sub(r"[^A-Za-z0-9]", "", family)
+    if len(safe) < 3:
+        safe = "MyHandwritingAI"
     fb = FontBuilder(1024, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap({32: "space", **extra_cmap, **{c: f"uni{c:04X}" for c in range(0xAC00, 0xD7A4)}})
@@ -666,7 +668,20 @@ def build_ttf(bitmap_dir: Path, out_path: str, family: str, symbols=None, progre
         "uniqueFontIdentifier": safe + "-1.0",
         "version": "Version 1.000",
     })
-    fb.setupOS2(sTypoAscender=ascent, sTypoDescender=-descent, usWinAscent=ascent, usWinDescent=descent)
+    # 한글(HWP) 등 한국어 로캘 프로그램이 폰트 이름을 정상 인식하도록 한국어(0x0412) name 레코드 추가
+    name_tbl = fb.font["name"]
+    for nid, val in ((1, family), (2, "Regular"), (4, family), (6, safe + "-Regular")):
+        name_tbl.setName(val, nid, 3, 1, 0x0412)
+    # 한글(HWP) 등에서 한글 지원 폰트로 분류하도록 Korean Wansung 코드페이지(비트 19, 0x00080000) + Latin 1(0x00000001) 설정
+    fb.setupOS2(
+        sTypoAscender=ascent,
+        sTypoDescender=-descent,
+        usWinAscent=ascent,
+        usWinDescent=descent,
+        fsSelection=0x0040,
+        ulCodePageRange1=0x00080001,
+        achVendID="AIHF",
+    )
     fb.setupPost()
     fb.setupMaxp()
     temp = f"{out_path}.tmp"
